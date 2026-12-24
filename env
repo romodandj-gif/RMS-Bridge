@@ -1,0 +1,3 @@
+export CSC="${CSC:-/usr/lib/mono/4.5/mcs.exe}"
+export CE="${CE:-$(find /usr/lib/mono/gac/Mono.Cecil/ -path '*0.11*/*dll'|head -1)}"
+export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}"

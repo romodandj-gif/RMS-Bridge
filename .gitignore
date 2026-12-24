@@ -1,0 +1,14 @@
+/dist/
+/output/
+/qa/run/
+/qa/*.exe
+/qa/проверка папки */
+*.pdb
+*.mdb
+*.ini
+*.mp3
+*.mmp
+*.m3u
+*.m3u8
+*.nml
+*.zip

@@ -1,0 +1,14 @@
+* -text
+*.cs text eol=lf
+*.sh text eol=lf
+*.c text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+env text eol=lf
+*.dll binary
+*.exe binary
+*.png binary
+*.ico binary
+*.pdf binary
+pack/*.txt -whitespace
+source/Guide.txt whitespace=cr-at-eol

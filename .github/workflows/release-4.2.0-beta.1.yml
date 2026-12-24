@@ -1,0 +1,46 @@
+name: Release RMS Bridge 4.2.0 Beta 1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-4.2.0-beta.1.yml']
+
+permissions: {}
+
+jobs:
+  publish:
+    # Only the initial release commit on the original repository can publish.
+    if: github.repository == 'romodandj-gif/RMS-Bridge' && github.event.before == '3826f4c819ff2432c94dfa1591494ba88ae91c2e' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Verify build files and create the prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          tag=v4.2.0-beta.1
+          assets=(
+            RMS_Bridge_4.2.0_Beta1_Windows_x64.exe
+            RMS_Bridge_4.2.0_Beta1_Windows_x64.zip
+            RMS_Bridge_4.2.0_Beta1_Developer.zip
+            RMS_Bridge_4.2.0_Fusion_RU.pdf
+            SHA256SUMS.txt
+          )
+          fetch_file() {
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$repo/contents/$1?ref=$GITHUB_SHA" > "$2"
+          }
+          for name in "${assets[@]}"; do
+            fetch_file "downloads/4.2.0-beta.1/$name" "$name"
+          done
+          echo "d33d513bb4895012530b2e2bd89a5052132acb78e4c3109769d44f47cbd614e4  SHA256SUMS.txt" | sha256sum --check
+          sha256sum --strict --check SHA256SUMS.txt
+          fetch_file docs/RELEASE-4.2.0-beta.1.md release.md
+          sed -i 's@/raw/refs/heads/main/downloads/4.2.0-beta.1/@/releases/download/v4.2.0-beta.1/@g' release.md
+          gh release create "$tag" "${assets[@]}" --repo "$repo" \
+            --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title 'RMS Bridge 4.2.0 Beta 1 — Snap & MixMeister Fusion export' \
+            --notes-file release.md
